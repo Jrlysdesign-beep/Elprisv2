@@ -1,0 +1,5 @@
+# Next Elpris push release
+
+This isolated development branch starts from Dec 22 version 14.8.7 and reuses the October Cloudflare prototype. No deployment took place. Automatic push/cron is disabled in this branch; do not deploy the old test configuration without reviewing the target and approved free-plan limits. Existing production site is unchanged.
+
+The new pure total-price module matches 14.8.7 in DKK/kWh, including date-effective 2027 tariff and supplier rules. Tests compare against the released price algorithm. It is not yet wired to actual alarm evaluation. The old server stores spot threshold alarms: preserve their meaning and migrate/replace them explicitly. Future changes: add price mode and supplier to the alarm records, update and sync client controls, quiet hours, tomorrow's official-price notification and de-duplication, test Chrome Android and installed iOS web app; test free-plan CPU/time and scheduled delivery on the isolated Worker. Do not write Zaptec credentials to the public repository. Existing test worker responds to /health and test Pages frontend opens. No on-device push delivery verified.
