@@ -81,7 +81,7 @@ select{width:100%;margin-top:10px;padding:13px 14px;border:0;border-radius:12px;
 <select id="supplier">
 <option value="andel">Andel Energi · FlexEnergi</option>
 <option value="ok">OK · El Højt Forbrug</option>
-<option value="elforbundet">Vindstød · Elforbundet 2026</option>
+<option value="elforbundet">Elforbundet</option>
 </select>
 <div id="supplierinfo" class="muted" style="margin-top:9px;font-size:13px"></div></div>
 <div class="card"><div class="label">🚗 Hvad koster opladningen?</div>
@@ -97,11 +97,11 @@ function radiusTariff(t){let m=t.getMonth()+1,h=t.getHours(),winter=(m>=10||m<=3
 const suppliers={
 andel:{name:"Andel Energi · FlexEnergi",kwh:.1463,info:"14,63 øre/kWh i Andel-tillæg"},
 ok:{name:"OK · El Højt Forbrug",kwh:0,info:"0 øre/kWh i tillæg · 49 kr./md. abonnement (abonnement er ikke med i timeprisen)"},
-elforbundet:{name:"Vindstød · Elforbundet 2026",kwh:0,info:"0 øre/kWh i pristillæg · 0 kr./md. abonnement"}
+elforbundet:{name:"Elforbundet",kwh:0,info:"0 øre/kWh i pristillæg · 0 kr./md. abonnement"}
 };
-function supplier(){return suppliers[$("supplier")?.value||"andel"]||suppliers.andel}
+function supplier(t=new Date()){const key=$("supplier")?.value||"andel";const base=suppliers[key]||suppliers.andel;if(key==="elforbundet"&&t.getTime()>=Date.parse("2027-01-01T00:00:00+01:00"))return {...base,kwh:.039,info:"3,9 øre/kWh i pristillæg · 0 kr./md. abonnement"};return base}
 function displayForecastTotal(spot,t){return totalPrice(spot,t)}
-function totalPrice(spot,t){const vat=1.25,energinet=.115,elafgift=.008;return spot*vat+radiusTariff(t)+(energinet+elafgift)*vat+supplier().kwh}
+function totalPrice(spot,t){const vat=1.25,energinet=.115,elafgift=.008;return spot*vat+radiusTariff(t)+(energinet+elafgift)*vat+supplier(t).kwh}
 
 const cars={buzz:{kwh:86},e2008:{kwh:46.3},q4:{kwh:77},e5008:{kwh:73}};let priceHours=[];
 function priceAt(t){let x=priceHours.find(h=>t>=h.t&&t<new Date(h.t.getTime()+3600000));return x?x.p:null}
@@ -204,7 +204,7 @@ for(const x of a){const ts=x.t.getTime(),key=String(ts);if(!archive.official[key
 await storeArchive(archive);currentArchive=archive;
 for(const [key,val] of Object.entries(archive.forecast)){if(archive.official[key]&&val.savedAt<archive.official[key].publishedAt)forecastArchive[key]=val}
 updateAccuracy();
-let c=a.find(x=>n>=x.t&&n<new Date(x.t.getTime()+3600000))||a.find(x=>x.t>=n)||a[0],f=a.filter(x=>x.t>=new Date(n-3600000));$("hero").className="hero "+col(c.p);$("status").textContent="PRISDATA ONLINE";$("price").textContent=fmt(c.p);$("breakdown").textContent="Spot inkl. moms "+fmt(c.spot*1.25)+" kr. · "+supplier().name+" "+fmt(supplier().kwh)+" kr. · Radius "+fmt(radiusTariff(c.t))+" kr. · Energinet "+fmt(.115*1.25)+" kr. · elafgift "+fmt(.008*1.25)+" kr.";$("supplierinfo").textContent=supplier().info;$("advice").textContent=c.p<1?"GRØN – godt tidspunkt at bruge strøm":c.p<2?"GUL – okay, men der findes billigere timer":"RØD – vent hvis du kan";let q=[...f].sort((a,b)=>a.p-b.p)[0];$("cheap").textContent=q?hh(q.t)+" · "+fmt(q.p)+" kr.":"–";let g=f.find(x=>x.p<1);$("wash").textContent=c.p<1?"Kør nu":g?"Vent til "+hh(g.t):"Ingen grøn time fundet";let best;for(let i=0;i<=f.length-4;i++){let b=f.slice(i,i+4);if(b.every((x,j)=>!j||x.t-b[j-1].t===3600000)){let av=b.reduce((s,x)=>s+x.p,0)/4;if(!best||av<best.av)best={b,av}}}$("car").textContent=best?hh(best.b[0].t)+"–"+hh(new Date(best.b[3].t.getTime()+3600000))+" · "+fmt(best.av)+" kr.":"–";let cutoff=n.getTime()-72*3600000;let historyData=Object.values(archive.official).map(x=>({t:new Date(x.ts),spot:x.spot})).filter(x=>x.t.getTime()>=cutoff&&x.t.getTime()<=n.getTime()+48*3600000).sort((x,y)=>x.t-y.t);
+let c=a.find(x=>n>=x.t&&n<new Date(x.t.getTime()+3600000))||a.find(x=>x.t>=n)||a[0],f=a.filter(x=>x.t>=new Date(n-3600000));$("hero").className="hero "+col(c.p);$("status").textContent="PRISDATA ONLINE";$("price").textContent=fmt(c.p);$("breakdown").textContent="Spot inkl. moms "+fmt(c.spot*1.25)+" kr. · "+supplier(c.t).name+" "+fmt(supplier(c.t).kwh)+" kr. · Radius "+fmt(radiusTariff(c.t))+" kr. · Energinet "+fmt(.115*1.25)+" kr. · elafgift "+fmt(.008*1.25)+" kr.";$("supplierinfo").textContent=supplier(c.t).info;$("advice").textContent=c.p<1?"GRØN – godt tidspunkt at bruge strøm":c.p<2?"GUL – okay, men der findes billigere timer":"RØD – vent hvis du kan";let q=[...f].sort((a,b)=>a.p-b.p)[0];$("cheap").textContent=q?hh(q.t)+" · "+fmt(q.p)+" kr.":"–";let g=f.find(x=>x.p<1);$("wash").textContent=c.p<1?"Kør nu":g?"Vent til "+hh(g.t):"Ingen grøn time fundet";let best;for(let i=0;i<=f.length-4;i++){let b=f.slice(i,i+4);if(b.every((x,j)=>!j||x.t-b[j-1].t===3600000)){let av=b.reduce((s,x)=>s+x.p,0)/4;if(!best||av<best.av)best={b,av}}}$("car").textContent=best?hh(best.b[0].t)+"–"+hh(new Date(best.b[3].t.getTime()+3600000))+" · "+fmt(best.av)+" kr.":"–";let cutoff=n.getTime()-72*3600000;let historyData=Object.values(archive.official).map(x=>({t:new Date(x.ts),spot:x.spot})).filter(x=>x.t.getTime()>=cutoff&&x.t.getTime()<=n.getTime()+48*3600000).sort((x,y)=>x.t-y.t);
 let combined=new Map(historyData.map(x=>[x.t.getTime(),{...x,forecast:false}]));
 for(const x of forecastRows){if(x.t.getTime()>=n.getTime()-3600000&&x.t.getTime()<=n.getTime()+7*86400000&&!combined.has(x.t.getTime()))combined.set(x.t.getTime(),x)}
 let shown=[...combined.values()].filter(x=>x.t.getTime()>=cutoff&&x.t.getTime()<=n.getTime()+7*86400000).sort((a,b)=>a.t-b.t).map(x=>({...x,p:x.forecast?displayForecastTotal(x.spot,x.t):totalPrice(x.spot,x.t)})),maxp=Math.max(...shown.map(x=>x.p),...shown.filter(x=>!x.forecast&&forecastArchive[String(x.t.getTime())]).map(x=>displayForecastTotal(Number(forecastArchive[String(x.t.getTime())].spot),x.t)),1);const scroll=$('chartscroll'),oldLeft=scroll.scrollLeft,wasAtNow=!scroll.dataset.initialized;$("hours").innerHTML=shown.map(x=>{let height=Math.max(10,(x.p/maxp)*190);const saved=(!x.forecast&&forecastArchive[String(x.t.getTime())])?forecastArchive[String(x.t.getTime())]:null;
