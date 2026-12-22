@@ -95,7 +95,7 @@ const $=x=>document.getElementById(x),fmt=x=>Number(x).toLocaleString("da-DK",{m
 function tick(){$("clock").textContent=new Date().toLocaleTimeString("da-DK",{hour:"2-digit",minute:"2-digit"})}tick();setInterval(tick,10000);
 const dkParts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Copenhagen",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
 function dk(t){return Object.fromEntries(dkParts.formatToParts(t).map(x=>[x.type,x.value]))}
-const tariffVersions=[{from:"2026-01-01",radius:[.1327,.1991,.5176,.3982,1.1945],energinet:.115,elafgift:.008}];
+const tariffVersions=[{from:"2026-01-01",radius:[.1327,.1991,.5176,.3982,1.1945],energinet:.115,elafgift:.008},{from:"2027-01-01",radius:[.1449,.2174,.5652,.4348,1.3042],energinet:.105,elafgift:.008}];
 function tariff(t){const d=dk(t),key=d.year+"-"+d.month+"-"+d.day;return [...tariffVersions].reverse().find(x=>x.from<=key)||tariffVersions[0]}
 function radiusTariff(t){const d=dk(t),m=+d.month,h=+d.hour,r=tariff(t).radius,winter=m>=10||m<=3;return h<6?r[0]:h>=17&&h<21?(winter?r[4]:r[2]):winter?r[3]:r[1]}
 // Interpret legacy offset-free timestamps as Danish civil time; reject nonexistent hours.
